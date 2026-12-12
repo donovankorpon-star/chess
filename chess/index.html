@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#312e2b">
+  <title>GAMBIT · Chess</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23312e2b'/%3E%3Cpath d='M4 8.5l3.6 2.7L12 4.6l4.4 6.6L20 8.5l-1.8 9H5.8L4 8.5z' fill='%2381b64c'/%3E%3Crect x='6' y='18.4' width='12' height='1.8' rx='.9' fill='%2381b64c'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3 8l4 3 5-6 5 6 4-3-2 10H5L3 8z" fill="currentColor" opacity=".92"/>
+            <rect x="5" y="18" width="14" height="2.4" rx="1.2" fill="currentColor"/>
+            <circle cx="3" cy="7" r="1.7" fill="currentColor"/>
+            <circle cx="12" cy="4" r="1.7" fill="currentColor"/>
+            <circle cx="21" cy="7" r="1.7" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-name">GAMBIT</span>
+        <span class="brand-tag">CHESS</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="topbar-note" id="topbarNote">Move ratings · capture cinematics</span>
+        <div class="select-wrap theme-wrap">
+          <select id="themeSelect" aria-label="Theme">
+            <option value="midnight">Midnight</option>
+            <option value="emerald">Emerald</option>
+            <option value="royal">Royal</option>
+            <option value="walnut">Walnut</option>
+          </select>
+        </div>
+        <button class="icon-btn" id="soundBtn" title="Toggle sound" aria-label="Toggle sound">
+          <svg class="ic-on" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+            <path d="M16 8.5c1.4 1 2 2.2 2 3.5s-.6 2.5-2 3.5M18.5 6c2 1.7 3 3.6 3 6s-1 4.3-3 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <svg class="ic-off" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+            <path d="M17 9l5 6M22 9l-5 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="play-area" aria-label="Chess board">
+        <div class="player-card" id="topPlayer">
+          <div class="avatar" id="topAvatar"></div>
+          <div class="player-meta">
+            <div class="player-name" id="topName">Engine</div>
+            <div class="player-sub" id="topSub">Medium</div>
+          </div>
+          <div class="captured" id="topCaptured"></div>
+          <div class="material" id="topMaterial"></div>
+        </div>
+
+        <div class="board-row">
+          <div class="eval-bar" id="evalBar" title="Evaluation">
+            <div class="eval-fill" id="evalFill"></div>
+            <span class="eval-mid"></span>
+            <span class="eval-tag" id="evalTag">0.0</span>
+          </div>
+          <div class="board-frame" id="boardFrame">
+            <div class="board" id="board"></div>
+            <div class="pieces-layer" id="pieces"></div>
+            <canvas id="fx"></canvas>
+          </div>
+        </div>
+
+        <div class="player-card active" id="bottomPlayer">
+          <div class="avatar" id="bottomAvatar"></div>
+          <div class="player-meta">
+            <div class="player-name" id="bottomName">You</div>
+            <div class="player-sub" id="bottomSub">White</div>
+          </div>
+          <div class="captured" id="bottomCaptured"></div>
+          <div class="material" id="bottomMaterial"></div>
+        </div>
+      </section>
+
+      <aside class="panel" aria-label="Game panel">
+        <div class="panel-section mode-section">
+          <div class="segmented" id="modeSwitch">
+            <button data-mode="ai" class="active" type="button">vs Computer</button>
+            <button data-mode="p2p" type="button">2 Players</button>
+            <button data-mode="puzzle" type="button">Puzzles</button>
+          </div>
+          <div class="difficulty-row" id="difficultyRow">
+            <label for="difficulty">Strength</label>
+            <div class="select-wrap">
+              <select id="difficulty">
+                <option value="easy">Easy</option>
+                <option value="medium" selected>Medium</option>
+                <option value="hard">Hard</option>
+                <option value="master">Master</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="accuracy-strip">
+          <div class="acc-card">
+            <span class="acc-name"><i class="dot white"></i>White</span>
+            <span class="acc-value" id="accWhite">–</span>
+          </div>
+          <div class="acc-card">
+            <span class="acc-name"><i class="dot black"></i>Black</span>
+            <span class="acc-value" id="accBlack">–</span>
+          </div>
+        </div>
+
+        <div class="move-list-wrap">
+          <div class="move-list-head">
+            <span>Moves</span>
+            <span class="head-right">
+              <button class="review-live" id="reviewLiveBtn" type="button" hidden>Return to game</button>
+              <span class="status" id="statusText">White to move</span>
+            </span>
+          </div>
+          <div class="move-list" id="moveList">
+            <div class="empty-moves">Make a move to begin<span class="ellipsis">…</span></div>
+          </div>
+        </div>
+
+        <div class="review-note" id="reviewNote" hidden></div>
+
+        <div class="puzzle-panel" id="puzzlePanel" hidden>
+          <div class="puzzle-head">
+            <span class="puzzle-theme" id="puzzleTheme">Back-rank mate</span>
+            <span class="puzzle-meta" id="puzzleMeta">Puzzle · Easy</span>
+          </div>
+          <div class="puzzle-stats">
+            <div class="puzzle-stat"><span>Streak</span><strong id="puzzleStreak">0</strong></div>
+            <div class="puzzle-stat"><span>Best</span><strong id="puzzleBest">0</strong></div>
+            <div class="puzzle-stat"><span>Attempts</span><strong id="puzzleAttempts">0/3</strong></div>
+          </div>
+          <div class="puzzle-msg" id="puzzleMsg">Find the best move.</div>
+          <div class="puzzle-hint" id="puzzleHint" hidden></div>
+          <div class="puzzle-diffs" id="puzzleDiffs">
+            <button data-diff="easy" class="active" type="button">Easy</button>
+            <button data-diff="medium" type="button">Medium</button>
+            <button data-diff="hard" type="button">Hard</button>
+          </div>
+          <div class="puzzle-actions">
+            <button class="btn" id="puzzleNewBtn" type="button">New Puzzle</button>
+            <button class="btn primary" id="puzzleNextBtn" type="button" hidden>Next Puzzle →</button>
+          </div>
+        </div>
+
+        <div class="legend" id="legend">
+          <button class="legend-head" id="legendToggle" type="button" aria-expanded="true">
+            <span>Move ratings</span>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <div class="legend-grid" id="legendGrid"></div>
+        </div>
+
+        <div class="controls">
+          <button class="btn primary" id="newBtn" type="button">New Game</button>
+          <button class="btn" id="hintBtn" type="button">Hint</button>
+          <button class="btn" id="flipBtn" type="button">Flip</button>
+          <button class="btn" id="demoBtn" type="button" title="Play a brilliant-move cinematic">Demo ✦</button>
+          <button class="btn" id="mateBtn" type="button" title="Play a checkmate cinematic">Mate ✦</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="promotionModal" role="dialog" aria-modal="true" aria-label="Choose promotion">
+    <div class="modal promotion">
+      <h3>Promote to</h3>
+      <div class="promo-options" id="promoOptions"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="gameOverModal" role="dialog" aria-modal="true" aria-label="Game over">
+    <div class="modal game-over">
+      <div class="go-kicker" id="goKicker">Game over</div>
+      <h2 id="goTitle">Checkmate</h2>
+      <p id="goSub">You win</p>
+      <div class="go-accuracy">
+        <div><span>White accuracy</span><strong id="goAccWhite">–</strong></div>
+        <div><span>Black accuracy</span><strong id="goAccBlack">–</strong></div>
+      </div>
+      <div class="go-review" id="goReview"></div>
+      <div class="modal-actions">
+        <button class="btn primary" id="goNewBtn" type="button">New Game</button>
+        <button class="btn" id="goCloseBtn" type="button">Review Moves</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cinematicRoot"></div>
+
+  <script src="engine.js"></script>
+  <script src="ai.js"></script>
+  <script src="pieces.js"></script>
+  <script src="puzzles.js"></script>
+  <script src="sound.js"></script>
+  <script src="vendor/three.min.js"></script>
+  <script src="cine3d.js"></script>
+  <script src="fx.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
