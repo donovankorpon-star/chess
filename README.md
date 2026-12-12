@@ -1,1 +1,1 @@
-Click on index.html
+the link is https://donovankorpon-star.github.io/chess/chess/
